@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from libs.planner import load_capability_defs, load_machine_catalog, lint_catalog  # noqa: E402
+from libs.planner.candidates import compute_candidates  # noqa: E402
+from libs.planner.process_graph import build_graph_from_candidates, to_dot  # noqa: E402
+from libs.planner.scheduler import greedy_schedule  # noqa: E402
+from libs.loss import LossEmitter, LossPacket  # noqa: E402
+
+
+def cmd_capabilities(args: argparse.Namespace) -> int:
+    caps_path = Path(args.capabilities)
+    caps = load_capability_defs(caps_path)
+    out = {
+        "count": len(caps),
+        "capabilities": [
+            {
+                "name": c.name,
+                "params": list(c.params.keys()),
+                "description": c.description,
+            }
+            for c in caps.values()
+        ],
+    }
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+def cmd_lint(args: argparse.Namespace) -> int:
+    caps = load_capability_defs(Path(args.capabilities))
+    catalog = load_machine_catalog(Path(args.catalog))
+    errs = lint_catalog(caps, catalog)
+    if errs:
+        print("[FAIL] Catalog has issues:")
+        for e in errs:
+            print(f"  - {e}")
+        return 1
+    print("[OK] Catalog is consistent with capability definitions.")
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabplan", description="Process planning tools: capabilities + lint")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_caps = sub.add_parser("capabilities", help="Show capability definitions summary")
+    s_caps.add_argument("--capabilities", default="configs/plan/capabilities.json")
+    s_caps.set_defaults(func=cmd_capabilities)
+
+    s_lint = sub.add_parser("lint", help="Lint machine catalog for consistency")
+    s_lint.add_argument("--capabilities", default="configs/plan/capabilities.json")
+    s_lint.add_argument("--catalog", default="configs/machines/machine_catalog.json")
+    s_lint.set_defaults(func=cmd_lint)
+
+    s_build = sub.add_parser("build", help="Generate candidates, build process graph, and schedule")
+    s_build.add_argument("features", help="Path to features.json from fabanal")
+    s_build.add_argument("-o", "--out", required=True, help="Output directory for process artifacts")
+    s_build.add_argument("--capabilities", default="configs/plan/capabilities.json")
+    s_build.add_argument("--catalog", default="configs/machines/machine_catalog.json")
+
+    def _cmd_build(args):
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        cand = compute_candidates(Path(args.features), Path(args.capabilities), Path(args.catalog))
+        (out_dir / "candidates.json").write_text(json.dumps(cand, indent=2))
+        graph = build_graph_from_candidates(cand["candidates"])
+        (out_dir / "graph.json").write_text(json.dumps(graph.to_dict(), indent=2))
+        (out_dir / "graph.dot").write_text(to_dot(graph))
+        sched = greedy_schedule(graph)
+        (out_dir / "schedule.json").write_text(json.dumps(sched.to_dict(), indent=2))
+        print(f"[fabplan] candidates -> {out_dir}/candidates.json")
+        print(f"[fabplan] graph      -> {out_dir}/graph.json (and graph.dot)")
+        print(f"[fabplan] schedule   -> {out_dir}/schedule.json (makespan={sched.makespan_s:.2f}s)")
+
+        # Emit local losses (L_PROCESS)
+        emitter = LossEmitter(out_dir / "loss.jsonl")
+        emitter.emit(LossPacket(scope="process", name="makespan_s", value=float(sched.makespan_s)))
+        return 0
+
+    s_build.set_defaults(func=_cmd_build)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

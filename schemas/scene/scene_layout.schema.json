@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/scene/scene_layout.schema.json",
+  "title": "SceneLayout",
+  "description": "Factory/scene layout including work cells, no-go zones, and routes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "workspace_bounds_m": { "$ref": "#/$defs/Bounds3D" },
+    "work_cells": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/WorkCell" },
+      "minItems": 1
+    },
+    "no_go_zones": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Zone2D" },
+      "default": []
+    },
+    "routes": {
+      "type": "array",
+      "description": "Transport routes with waypoints in meters.",
+      "items": { "$ref": "#/$defs/Route" },
+      "default": []
+    }
+  },
+  "required": ["work_cells"],
+  "$defs": {
+    "Bounds3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "center_m": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "size_m": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["center_m", "size_m"]
+    },
+    "Pose2D": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "yaw_deg": { "type": "number", "default": 0 }
+      },
+      "required": ["x", "y"]
+    },
+    "IOPort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "pose_m": { "$ref": "#/$defs/Pose2D" }
+      },
+      "required": ["name", "pose_m"]
+    },
+    "WorkCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "bounds_m": { "$ref": "#/$defs/Bounds3D" },
+        "io_ports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/IOPort" },
+          "default": []
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+          "default": []
+        }
+      },
+      "required": ["id", "bounds_m"]
+    },
+    "Zone2D": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "polygon_m": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        }
+      },
+      "required": ["id", "polygon_m"]
+    },
+    "Route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "waypoints_m": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "minItems": 2
+        },
+        "min_radius_m": { "type": "number", "minimum": 0 }
+      },
+      "required": ["id", "waypoints_m"]
+    }
+  }
+}
+

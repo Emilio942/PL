@@ -1,0 +1,53 @@
+{
+  "weights": {
+    "analysis": {
+      "unknown_values": 1.0,
+      "warnings": 0.5,
+      "*": 1.0
+    },
+    "process": {
+      "makespan_s": 1.0,
+      "*": 1.0
+    },
+    "layout": {
+      "collisions_count": 100.0,
+      "total_route_length_m": 0.1,
+      "*": 1.0
+    },
+    "sim": {
+      "drop_rate_pct": 10.0,
+      "cycle_time_s": 1.0,
+      "*": 1.0
+    },
+    "valid": {
+      "violation_count": 1000.0,
+      "*": 1.0
+    }
+  },
+  "per_scope": {
+    "analysis": 0.0,
+    "process": 2.5806451612903225,
+    "layout": 0.0,
+    "sim": 2.600000000000002,
+    "valid": 0.0
+  },
+  "per_name": {
+    "analysis:unknown_values": 0.0,
+    "analysis:warnings": 0.0,
+    "process:makespan_s": 2.5806451612903225,
+    "layout:collisions_count": 0.0,
+    "layout:total_route_length_m": 0.0,
+    "sim:cycle_time_s": 2.600000000000002,
+    "sim:drop_rate_pct": 0.0,
+    "valid:violation_count": 0.0
+  },
+  "total": 5.180645161290324,
+  "inputs": [
+    "out/analysis/loss.jsonl",
+    "out/process/loss.jsonl",
+    "out/scene/loss.jsonl",
+    "out/sim/loss.jsonl",
+    "out/validation/loss.jsonl"
+  ],
+  "config": "configs/loss/global.yaml"
+}

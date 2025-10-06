@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/plan/machine_catalog.schema.json",
+  "title": "MachineCatalog",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "machines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Machine" },
+      "minItems": 1
+    }
+  },
+  "required": ["machines"],
+  "$defs": {
+    "Range": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "inclusive": { "type": "boolean", "default": true }
+      }
+    },
+    "CapabilityConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/Range" }
+        },
+        "materials_supported": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "throughput_per_hour": { "type": "number", "minimum": 0 }
+      },
+      "required": ["name"]
+    },
+    "Machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "type": { "type": "string" },
+        "location": { "type": "string" },
+        "capabilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CapabilityConstraint" },
+          "minItems": 1
+        }
+      },
+      "required": ["id", "type", "capabilities"]
+    }
+  }
+}
+

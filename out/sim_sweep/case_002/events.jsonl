@@ -1,0 +1,5 @@
+{"t_s": 0.0, "type": "enter_cell", "data": {"part": "p1", "cell": "p1.transport.conv_01"}}
+{"t_s": 0.0, "type": "sensor", "data": {"name": "p1.transport.conv_01.in", "state": 1}}
+{"t_s": 2.720000000000002, "type": "sensor", "data": {"name": "p1.transport.conv_01.out", "state": 1}}
+{"t_s": 2.720000000000002, "type": "exit_cell", "data": {"part": "p1", "cell": "p1.transport.conv_01"}}
+{"t_s": 2.720000000000002, "type": "complete", "data": {"part": "p1"}}

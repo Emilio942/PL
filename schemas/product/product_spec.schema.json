@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/product/product_spec.schema.json",
+  "title": "ProductSpec",
+  "description": "Product specification including BOM and part definitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Product identifier."
+    },
+    "bom": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/BOMItem" },
+      "minItems": 1
+    },
+    "parts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/PartSpec" },
+      "minItems": 1
+    },
+    "demand_per_hour": {
+      "type": "number",
+      "minimum": 0
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional arbitrary metadata about the product.",
+      "additionalProperties": true
+    }
+  },
+  "required": ["id", "bom", "parts"],
+  "$defs": {
+    "BOMItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "part_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "qty": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["part_id", "qty"]
+    },
+    "PartSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "material": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Material label (e.g., ABS, steel, PU)."
+        },
+        "dims_mm": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "[length, width, height] in millimeters."
+        },
+        "tolerance": {
+          "type": "string",
+          "enum": ["low", "med", "high"],
+          "default": "med"
+        },
+        "mass_g": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "center_of_mass_mm": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["id", "material", "dims_mm"]
+    }
+  }
+}
+

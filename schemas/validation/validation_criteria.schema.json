@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/validation/validation_criteria.schema.json",
+  "title": "ValidationCriteria",
+  "description": "Acceptance limits and safety rules for validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "limits": {
+      "type": "object",
+      "description": "Named numeric limits with optional min/max thresholds.",
+      "additionalProperties": { "$ref": "#/$defs/NumericLimit" }
+    },
+    "safety_rules": {
+      "type": "array",
+      "description": "Safety rule expressions evaluated by the validator.",
+      "items": { "type": "string", "minLength": 1 },
+      "default": []
+    }
+  },
+  "required": ["limits"],
+  "$defs": {
+    "NumericLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "inclusive": { "type": "boolean", "default": true },
+        "unit": { "type": "string" }
+      }
+    }
+  }
+}
+

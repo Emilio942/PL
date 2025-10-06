@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+from pathlib import Path
+from typing import Any, Dict
+
+
+def _load_json(path: Path) -> Dict[str, Any]:
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return {}
+
+
+def _human(v: Any) -> str:
+    if isinstance(v, float):
+        return f"{v:.3f}" if abs(v) < 1000 else f"{v:,.0f}"
+    return str(v)
+
+
+def make_report(run_dir: Path, out_html: Path) -> None:
+    audit = _load_json(run_dir / "audit.json")
+    vrep = _load_json(run_dir / "validation" / "report.json")
+    mrep = _load_json(run_dir / "sim" / "metrics.json")
+    lrep = _load_json(run_dir / "opt" / "loss_report.json")
+
+    title = f"Run Report — {run_dir.name}"
+    sim_completed = mrep.get("completed")
+    cycle = mrep.get("cycle_time_s", mrep.get("sim_time_s"))
+    vpass = vrep.get("pass")
+    gl = lrep.get("total")
+    per_scope = lrep.get("per_scope", {})
+    per_name = lrep.get("per_name", {})
+
+    def link(label: str, rel: str) -> str:
+        p = run_dir / rel
+        return f'<a href="{html.escape(os.path.relpath(p, out_html.parent))}">{html.escape(label)}</a>' if p.exists() else html.escape(label)
+
+    sections = []
+    # Header/Summary
+    sections.append(f"""
+    <section>
+      <h2>Summary</h2>
+      <table class=kv>
+        <tr><th>Run</th><td>{html.escape(run_dir.name)}</td></tr>
+        <tr><th>Completed</th><td>{'Yes' if sim_completed else 'No'}</td></tr>
+        <tr><th>Cycle Time [s]</th><td>{_human(cycle)}</td></tr>
+        <tr><th>Validation</th><td>{'PASS' if vpass else 'FAIL'}</td></tr>
+        <tr><th>Global Loss</th><td>{_human(gl)}</td></tr>
+      </table>
+    </section>
+    """)
+
+    # Losses
+    scope_rows = "".join(f"<tr><td>{html.escape(s)}</td><td class=val>{_human(v)}</td></tr>" for s, v in per_scope.items())
+    name_rows = "".join(f"<tr><td>{html.escape(k)}</td><td class=val>{_human(v)}</td></tr>" for k, v in per_name.items())
+    sections.append(f"""
+    <section>
+      <h2>Losses</h2>
+      <h3>By Scope</h3>
+      <table class=data><thead><tr><th>Scope</th><th>Loss</th></tr></thead><tbody>{scope_rows}</tbody></table>
+      <h3>By Name</h3>
+      <table class=data><thead><tr><th>Scope:Name</th><th>Loss</th></tr></thead><tbody>{name_rows}</tbody></table>
+    </section>
+    """)
+
+    # Artifacts
+    sections.append(f"""
+    <section>
+      <h2>Artifacts</h2>
+      <ul>
+        <li>{link('Audit Manifest', 'audit.json')}</li>
+        <li>{link('Analysis Features', 'analysis/features.json')} | {link('Analysis Report', 'analysis/report.json')} | {link('Analysis Loss', 'analysis/loss.jsonl')}</li>
+        <li>{link('Process Candidates', 'process/candidates.json')} | {link('Process Graph', 'process/graph.json')} | {link('DOT', 'process/graph.dot')} | {link('Schedule', 'process/schedule.json')} | {link('Process Loss', 'process/loss.jsonl')}</li>
+        <li>{link('Scene', 'scene/scene.json')} | {link('Placed', 'scene/placed.json')} | {link('Routes', 'scene/routes.json')} | {link('Collisions', 'scene/collisions.json')} | {link('Layout Loss', 'scene/loss.jsonl')}</li>
+        <li>{link('Sim Metrics', 'sim/metrics.json')} | {link('Events', 'sim/events.jsonl')} | {link('Trace', 'sim/trace.csv')} | {link('Sim Loss', 'sim/loss.jsonl')}</li>
+        <li>{link('Validation Report', 'validation/report.json')} | {link('Validation Loss', 'validation/loss.jsonl')}</li>
+        <li>{link('Loss Report', 'opt/loss_report.json')}</li>
+      </ul>
+    </section>
+    """)
+
+    html_doc = f"""
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>{html.escape(title)}</title>
+  <style>
+    body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #222; }}
+    h1 {{ margin-bottom: 8px; }}
+    h2 {{ margin-top: 24px; }}
+    .meta {{ color: #666; font-size: 0.9em; }}
+    table.kv th {{ text-align: left; padding-right: 12px; }}
+    table.data {{ border-collapse: collapse; }}
+    table.data th, table.data td {{ border: 1px solid #ddd; padding: 6px 8px; }}
+    table.data th {{ background: #f7f7f7; }}
+    td.val {{ text-align: right; }}
+    section {{ margin-bottom: 24px; }}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Automated fabrication pipeline run report">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link rel="preconnect" href="">
+  <script>/* reserved for small interactivity if needed */</script>
+  <base href="{html.escape(os.path.relpath(run_dir, out_html.parent))}/">
+  
+</head>
+<body>
+  <h1>{html.escape(title)}</h1>
+  <div class="meta">Source: {html.escape(str(run_dir))}</div>
+  {''.join(sections)}
+</body>
+</html>
+"""
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    out_html.write_text(html_doc)
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabreport", description="Generate HTML summary for a pipeline run")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_make = sub.add_parser("make", help="Build a single run report")
+    s_make.add_argument("run_dir", help="Path to run directory (contains audit.json)")
+    s_make.add_argument("-o", "--out", required=True, help="Output HTML path")
+
+    def _cmd_make(args: argparse.Namespace) -> int:
+        make_report(Path(args.run_dir), Path(args.out))
+        print(json.dumps({"ok": True, "out": args.out}, indent=2))
+        return 0
+
+    s_make.set_defaults(func=_cmd_make)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

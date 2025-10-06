@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from libs.validation import load_criteria  # noqa: E402
+from libs.validation.runner import evaluate  # noqa: E402
+from libs.loss import LossEmitter, LossPacket  # noqa: E402
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    sim_dir = Path(args.sim)
+    out_dir = Path(args.out)
+    scene_path = Path(args.scene) if args.scene else None
+    crit = load_criteria(Path(args.criteria))
+    rep = evaluate(crit, sim_dir, out_dir, scene_path=scene_path)
+    # Emit local losses (L_VALID)
+    try:
+        emitter = LossEmitter(out_dir / "loss.jsonl")
+        vcount = len(rep.get("violations", []))
+        emitter.emit(LossPacket(scope="valid", name="violation_count", value=float(vcount)))
+    except Exception:
+        pass
+    print(json.dumps({
+        "pass": rep["pass"],
+        "violations": rep["violations"],
+        "metrics": rep.get("metrics", {}),
+        "out": str(out_dir)
+    }, indent=2))
+    return 0 if rep["pass"] else 1
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabval", description="Validation CLI (criteria + runner)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_check = sub.add_parser("check", help="Check sim outputs against validation criteria")
+    s_check.add_argument("--sim", required=True, help="Simulation output directory (with metrics.json/events.jsonl)")
+    s_check.add_argument("--criteria", required=True, help="Path to validation criteria JSON")
+    s_check.add_argument("-o", "--out", required=True, help="Output directory for validation report")
+    s_check.add_argument("--scene", help="Path to scene.json for geometry-based checks (optional)")
+    s_check.set_defaults(func=cmd_check)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

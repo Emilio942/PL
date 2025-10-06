@@ -1,0 +1,12 @@
+{
+  "type": "conveyor",
+  "params": {
+    "length_m": 2.0,
+    "width_m": 0.6,
+    "speed_mps": 0.8
+  },
+  "semantic_tags": ["transport.surface", "io.in", "io.out"],
+  "materials": { "frame": "steel", "belt": "pu" },
+  "seed": 1337
+}
+

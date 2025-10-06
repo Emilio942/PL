@@ -1,0 +1,11 @@
+{
+  "id": "prod_A",
+  "bom": [
+    { "part_id": "p1", "qty": 1 }
+  ],
+  "parts": [
+    { "id": "p1", "material": "ABS", "dims_mm": [120, 60, 30], "tolerance": "med" }
+  ],
+  "demand_per_hour": 40
+}
+

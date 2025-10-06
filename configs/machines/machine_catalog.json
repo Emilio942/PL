@@ -1,0 +1,54 @@
+{
+  "machines": [
+    {
+      "id": "conv_01",
+      "type": "conveyor",
+      "location": "cell_conveyor",
+      "capabilities": [
+        {
+          "name": "transport.surface",
+          "params": {
+            "length_m": { "min": 0.5, "max": 5.0 },
+            "width_m":  { "min": 0.2, "max": 1.0 },
+            "speed_mps":{ "min": 0.05, "max": 1.5 }
+          },
+          "materials_supported": ["ABS", "steel", "pu"],
+          "throughput_per_hour": 3600
+        }
+      ]
+    },
+    {
+      "id": "laser_01",
+      "type": "laser_cutter",
+      "location": "cell_cut",
+      "capabilities": [
+        {
+          "name": "cut",
+          "params": {
+            "thickness_m": { "min": 0.0005, "max": 0.02 },
+            "tolerance_mm": { "min": 0.05, "max": 0.5 }
+          },
+          "materials_supported": ["ABS"],
+          "throughput_per_hour": 120
+        }
+      ]
+    },
+    {
+      "id": "drill_01",
+      "type": "drill_press",
+      "location": "cell_drill",
+      "capabilities": [
+        {
+          "name": "drill",
+          "params": {
+            "diameter_m": { "min": 0.002, "max": 0.02 },
+            "tolerance_mm": { "min": 0.05, "max": 0.5 }
+          },
+          "materials_supported": ["steel", "ABS"],
+          "throughput_per_hour": 300
+        }
+      ]
+    }
+  ]
+}
+

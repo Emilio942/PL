@@ -1,0 +1,23 @@
+weights:
+  analysis:
+    unknown_values: 1.0
+    warnings: 0.5
+    "*": 1.0
+  process:
+    makespan_s: 1.0
+    "*": 1.0
+  layout:
+    collisions_count: 100.0
+    total_route_length_m: 0.1
+    "*": 1.0
+  sim:
+    drop_rate_pct: 10.0
+    cycle_time_s: 1.0
+    "*": 1.0
+  valid:
+    violation_count: 1000.0
+    "*": 1.0
+  cross:
+    layout_sim_mismatch_s: 5.0
+    route_length_m: 0.1
+    "*": 1.0

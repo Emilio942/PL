@@ -1,0 +1,52 @@
+[
+  {
+    "case": 0,
+    "metrics": {
+      "completed": true,
+      "sim_time_s": 2.4800000000000018,
+      "steps": 124,
+      "dt": 0.02
+    },
+    "pass": true
+  },
+  {
+    "case": 1,
+    "metrics": {
+      "completed": true,
+      "sim_time_s": 2.5000000000000018,
+      "steps": 125,
+      "dt": 0.02
+    },
+    "pass": true
+  },
+  {
+    "case": 2,
+    "metrics": {
+      "completed": true,
+      "sim_time_s": 2.720000000000002,
+      "steps": 136,
+      "dt": 0.02
+    },
+    "pass": true
+  },
+  {
+    "case": 3,
+    "metrics": {
+      "completed": true,
+      "sim_time_s": 2.800000000000002,
+      "steps": 140,
+      "dt": 0.02
+    },
+    "pass": true
+  },
+  {
+    "case": 4,
+    "metrics": {
+      "completed": true,
+      "sim_time_s": 2.4400000000000017,
+      "steps": 122,
+      "dt": 0.02
+    },
+    "pass": true
+  }
+]

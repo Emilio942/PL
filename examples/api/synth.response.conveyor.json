@@ -1,0 +1,14 @@
+{
+  "mesh_uri": "cas://mesh/6f9a/conveyor.glb",
+  "meta": {
+    "io_ports": [
+      { "name": "in",  "pose": { "position_m": [0, 0, 0] } },
+      { "name": "out", "pose": { "position_m": [2.0, 0, 0] } }
+    ],
+    "mount_points": [
+      { "name": "motor_left", "pose": { "position_m": [0.1, 0.2, 0.0] } }
+    ]
+  },
+  "qc_flags": { "self_intersection": false, "thin_walls": false }
+}
+

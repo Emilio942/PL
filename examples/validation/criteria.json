@@ -1,0 +1,12 @@
+{
+  "limits": {
+    "drop_rate_pct": { "max": 1.0, "unit": "%" },
+    "cycle_time_s": { "max": 8.0, "unit": "s" },
+    "service_clearance_mm": { "min": 600, "unit": "mm" }
+  },
+  "safety_rules": [
+    "no_go_zone_violation==0",
+    "emergency_access==true"
+  ]
+}
+

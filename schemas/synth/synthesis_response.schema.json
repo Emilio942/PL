@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/synth/synthesis_response.schema.json",
+  "title": "SynthesisResponse",
+  "description": "Response from the synthesis service containing a mesh reference and semantic metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mesh_uri": {
+      "type": "string",
+      "description": "Content-addressed URI or remote URL for the generated mesh (e.g., GLB/GLTF).",
+      "pattern": "^(cas://|https?://).+"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "io_ports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NamedPose" }
+        },
+        "mount_points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NamedPose" }
+        }
+      },
+      "required": []
+    },
+    "qc_flags": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "self_intersection": { "type": "boolean" },
+        "thin_walls": { "type": "boolean" }
+      }
+    }
+  },
+  "required": ["mesh_uri"],
+  "$defs": {
+    "NamedPose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "pose": { "$ref": "#/$defs/Pose" }
+      },
+      "required": ["name", "pose"]
+    },
+    "Pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position_m": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "orientation_rpy_deg": {
+          "description": "Roll/Pitch/Yaw in degrees; default [0,0,0] if omitted.",
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["position_m"]
+    }
+  }
+}
+

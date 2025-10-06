@@ -1,0 +1,7 @@
+product_spec: examples/product_A/spec.json
+capabilities: configs/plan/capabilities.json
+catalog: configs/machines/machine_catalog.json
+validation_criteria: examples/validation/criteria.json
+loss_config: configs/loss/global.yaml
+run_name: mvp
+

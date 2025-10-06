@@ -1,0 +1,21 @@
+{
+  "ABS": {
+    "density_kg_per_m3": 1040,
+    "friction_coefficient": 0.45,
+    "e_modulus_gpa": 2.3,
+    "temperature_window_c": [-20, 80]
+  },
+  "steel": {
+    "density_kg_per_m3": 7850,
+    "friction_coefficient": 0.6,
+    "e_modulus_gpa": 200,
+    "temperature_window_c": [-50, 500]
+  },
+  "pu": {
+    "density_kg_per_m3": 1200,
+    "friction_coefficient": 0.7,
+    "e_modulus_gpa": 0.05,
+    "temperature_window_c": [-30, 80]
+  }
+}
+

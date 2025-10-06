@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from libs.layout import place_from_process
+from libs.layout import build_routes
+from libs.loss import LossEmitter, LossPacket
+
+
+def _load_json(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def cmd_layout(args: argparse.Namespace) -> int:
+    graph = _load_json(Path(args.graph))
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    placed = place_from_process(graph, gap_m=args.gap)
+    scene = placed["scene"]
+    routes = build_routes(scene)
+    scene["routes"] = routes["routes"]
+
+    (out_dir / "scene.json").write_text(json.dumps(scene, indent=2))
+    (out_dir / "placed.json").write_text(json.dumps(placed["placed"], indent=2))
+    (out_dir / "routes.json").write_text(json.dumps(routes, indent=2))
+    (out_dir / "collisions.json").write_text(json.dumps({"collisions": placed["collisions"]}, indent=2))
+
+    # Optional PNG dump if matplotlib is available
+    try:
+        import matplotlib.pyplot as plt
+        import matplotlib.patches as patches
+
+        fig, ax = plt.subplots(figsize=(8, 3))
+        ax.set_aspect('equal', adjustable='box')
+        # Draw cells top-down (X horizontal, Y vertical)
+        for wc in scene.get("work_cells", []):
+            cx, cy, cz = wc["bounds_m"]["center_m"]
+            sx, sy, sz = wc["bounds_m"]["size_m"]
+            rect = patches.Rectangle((cx - sx/2, cy - sy/2), sx, sy, linewidth=1, edgecolor='black', facecolor='lightgray')
+            ax.add_patch(rect)
+            ax.text(cx, cy, wc["id"], ha='center', va='center', fontsize=8)
+        # Draw routes
+        for r in scene.get("routes", []):
+            pts = r["waypoints_m"]
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            ax.plot(xs, ys, 'b-')
+        # Workspace bounds
+        wb = scene.get("workspace_bounds_m", {})
+        if wb:
+            cc = wb.get("center_m", [0,0,0])
+            ss = wb.get("size_m", [10,6,3])
+            rect = patches.Rectangle((cc[0] - ss[0]/2, -ss[1]/2), ss[0], ss[1], linewidth=1, edgecolor='green', facecolor='none', linestyle='--')
+            ax.add_patch(rect)
+        ax.set_xlabel('X [m]'); ax.set_ylabel('Y [m]')
+        ax.set_xlim(wb.get("center_m", [0])[0] - wb.get("size_m", [10])[0]/2 - 1, wb.get("center_m", [0])[0] + wb.get("size_m", [10])[0]/2 + 1)
+        ax.set_ylim(-3, 3)
+        plt.tight_layout()
+        fig.savefig(out_dir / "preview.png", dpi=120)
+        plt.close(fig)
+    except Exception:
+        pass
+
+    # Report
+    if placed["collisions"]:
+        print(f"[fabscene] WARN: {len(placed['collisions'])} AABB collisions detected")
+    else:
+        print("[fabscene] OK: no AABB collisions")
+    print(f"[fabscene] Scene -> {out_dir}/scene.json")
+
+    # Emit local losses (L_LAYOUT)
+    def _route_len(scene: dict) -> float:
+        import math
+        total = 0.0
+        for r in scene.get("routes", []) or []:
+            wps = r.get("waypoints_m", [])
+            for i in range(len(wps) - 1):
+                x0, y0 = wps[i][0], wps[i][1]
+                x1, y1 = wps[i+1][0], wps[i+1][1]
+                total += math.hypot(x1 - x0, y1 - y0)
+        return total
+
+    emitter = LossEmitter(out_dir / "loss.jsonl")
+    emitter.emit(LossPacket(scope="layout", name="collisions_count", value=float(len(placed["collisions"]))))
+    emitter.emit(LossPacket(scope="layout", name="total_route_length_m", value=float(_route_len(scene))))
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabscene", description="Layout & routing")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_layout = sub.add_parser("layout", help="Place work cells from process graph and build routes")
+    s_layout.add_argument("graph", help="Path to process/graph.json")
+    s_layout.add_argument("-o", "--out", required=True, help="Output directory")
+    s_layout.add_argument("--gap", type=float, default=0.5, help="Gap between cells [m]")
+    s_layout.set_defaults(func=cmd_layout)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

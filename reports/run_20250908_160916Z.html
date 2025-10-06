@@ -1,0 +1,65 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Run Report — run_20250908_160916Z</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #222; }
+    h1 { margin-bottom: 8px; }
+    h2 { margin-top: 24px; }
+    .meta { color: #666; font-size: 0.9em; }
+    table.kv th { text-align: left; padding-right: 12px; }
+    table.data { border-collapse: collapse; }
+    table.data th, table.data td { border: 1px solid #ddd; padding: 6px 8px; }
+    table.data th { background: #f7f7f7; }
+    td.val { text-align: right; }
+    section { margin-bottom: 24px; }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Automated fabrication pipeline run report">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link rel="preconnect" href="">
+  <script>/* reserved for small interactivity if needed */</script>
+  <base href="./">
+  
+</head>
+<body>
+  <h1>Run Report — run_20250908_160916Z</h1>
+  <div class="meta">Source: runs/run_20250908_160916Z</div>
+  
+    <section>
+      <h2>Summary</h2>
+      <table class=kv>
+        <tr><th>Run</th><td>run_20250908_160916Z</td></tr>
+        <tr><th>Completed</th><td>Yes</td></tr>
+        <tr><th>Cycle Time [s]</th><td>2.600</td></tr>
+        <tr><th>Validation</th><td>PASS</td></tr>
+        <tr><th>Global Loss</th><td>5.181</td></tr>
+      </table>
+    </section>
+    
+    <section>
+      <h2>Losses</h2>
+      <h3>By Scope</h3>
+      <table class=data><thead><tr><th>Scope</th><th>Loss</th></tr></thead><tbody><tr><td>analysis</td><td class=val>0.000</td></tr><tr><td>process</td><td class=val>2.581</td></tr><tr><td>layout</td><td class=val>0.000</td></tr><tr><td>sim</td><td class=val>2.600</td></tr><tr><td>valid</td><td class=val>0.000</td></tr></tbody></table>
+      <h3>By Name</h3>
+      <table class=data><thead><tr><th>Scope:Name</th><th>Loss</th></tr></thead><tbody><tr><td>analysis:unknown_values</td><td class=val>0.000</td></tr><tr><td>analysis:warnings</td><td class=val>0.000</td></tr><tr><td>process:makespan_s</td><td class=val>2.581</td></tr><tr><td>layout:collisions_count</td><td class=val>0.000</td></tr><tr><td>layout:total_route_length_m</td><td class=val>0.000</td></tr><tr><td>sim:cycle_time_s</td><td class=val>2.600</td></tr><tr><td>sim:drop_rate_pct</td><td class=val>0.000</td></tr><tr><td>valid:violation_count</td><td class=val>0.000</td></tr></tbody></table>
+    </section>
+    
+    <section>
+      <h2>Artifacts</h2>
+      <ul>
+        <li><a href="audit.json">Audit Manifest</a></li>
+        <li><a href="analysis/features.json">Analysis Features</a> | <a href="analysis/report.json">Analysis Report</a> | <a href="analysis/loss.jsonl">Analysis Loss</a></li>
+        <li><a href="process/candidates.json">Process Candidates</a> | <a href="process/graph.json">Process Graph</a> | <a href="process/graph.dot">DOT</a> | <a href="process/schedule.json">Schedule</a> | <a href="process/loss.jsonl">Process Loss</a></li>
+        <li><a href="scene/scene.json">Scene</a> | <a href="scene/placed.json">Placed</a> | <a href="scene/routes.json">Routes</a> | <a href="scene/collisions.json">Collisions</a> | <a href="scene/loss.jsonl">Layout Loss</a></li>
+        <li><a href="sim/metrics.json">Sim Metrics</a> | <a href="sim/events.jsonl">Events</a> | <a href="sim/trace.csv">Trace</a> | <a href="sim/loss.jsonl">Sim Loss</a></li>
+        <li><a href="validation/report.json">Validation Report</a> | <a href="validation/loss.jsonl">Validation Loss</a></li>
+        <li><a href="opt/loss_report.json">Loss Report</a></li>
+      </ul>
+    </section>
+    
+</body>
+</html>

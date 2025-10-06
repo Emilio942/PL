@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/synth/synthesis_request.schema.json",
+  "title": "SynthesisRequest",
+  "description": "Request to create or retrieve a parametrically generated component.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "Component type to synthesize (e.g., conveyor).",
+      "enum": ["conveyor"]
+    },
+    "params": {
+      "type": "object",
+      "description": "Type-specific parameters (dimensions, speeds, etc.)."
+    },
+    "semantic_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_.-]+$"
+      },
+      "minItems": 1,
+      "description": "Semantic tags to annotate the generated asset (e.g., io.in, transport.surface)."
+    },
+    "materials": {
+      "type": "object",
+      "description": "Named material selections relevant to the component (e.g., frame, belt).",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "Optional RNG seed for reproducibility."
+    }
+  },
+  "required": ["type", "params", "semantic_tags"],
+  "allOf": [
+    {
+      "if": {
+        "properties": { "type": { "const": "conveyor" } },
+        "required": ["type"]
+      },
+      "then": {
+        "properties": {
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "length_m": { "type": "number", "exclusiveMinimum": 0 },
+              "width_m": { "type": "number", "exclusiveMinimum": 0 },
+              "speed_mps": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "required": ["length_m", "width_m", "speed_mps"]
+          },
+          "materials": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": { "type": "string", "minLength": 1 },
+              "belt": { "type": "string", "minLength": 1 }
+            },
+            "required": ["frame", "belt"]
+          }
+        },
+        "required": ["params", "materials"]
+      }
+    }
+  ]
+}
+

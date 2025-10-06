@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/plan/capabilities.schema.json",
+  "title": "CapabilityDefinitions",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Capability" }
+    }
+  },
+  "required": ["capabilities"],
+  "$defs": {
+    "Capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
+        "description": { "type": "string" },
+        "params": {
+          "type": "object",
+          "description": "Parameter specifications by name",
+          "additionalProperties": { "$ref": "#/$defs/ParamSpec" }
+        }
+      },
+      "required": ["name", "params"]
+    },
+    "ParamSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["number", "integer", "boolean", "enum"] },
+        "unit": { "type": "string" },
+        "enum": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "range": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "inclusive": { "type": "boolean", "default": true }
+          }
+        }
+      },
+      "required": ["type"],
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "enum" } }, "then": { "required": ["enum"] } },
+        { "if": { "properties": { "type": { "enum": ["number", "integer"] } } }, "then": { "required": ["range"] } }
+      ]
+    }
+  }
+}
+

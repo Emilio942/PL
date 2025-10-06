@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from libs.sim.runner import run  # noqa: E402
+from libs.loss import LossEmitter, LossPacket  # noqa: E402
+from libs.validation.criteria import load_criteria  # noqa: E402
+from libs.validation.runner import evaluate as val_evaluate  # noqa: E402
+from libs.sim.scenarios import ScenarioConfig, make_variants  # noqa: E402
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    out_dir = Path(args.out)
+    res = run(Path(args.scene), Path(args.graph), out_dir, steps=args.steps, dt=args.dt, engine=args.engine)
+    # Emit local losses (L_SIM)
+    try:
+        metrics = json.loads((out_dir / "metrics.json").read_text())
+        emitter = LossEmitter(out_dir / "loss.jsonl")
+        ct = metrics.get("cycle_time_s", metrics.get("sim_time_s"))
+        if ct is not None:
+            emitter.emit(LossPacket(scope="sim", name="cycle_time_s", value=float(ct)))
+        drp = metrics.get("drop_rate_pct", 0.0)
+        emitter.emit(LossPacket(scope="sim", name="drop_rate_pct", value=float(drp)))
+    except Exception:
+        pass
+    print(json.dumps({
+        "completed": res.completed,
+        "duration_s": res.duration_s,
+        "steps": res.steps,
+        "dt": res.dt,
+        "out": str(out_dir),
+    }, indent=2))
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabsim", description="Simple simulation runner (conveyor flow)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_run = sub.add_parser("run", help="Run simulation for a scene + process graph")
+    s_run.add_argument("scene", help="Path to scene.json")
+    s_run.add_argument("graph", help="Path to graph.json")
+    s_run.add_argument("-o", "--out", required=True, help="Output directory for sim logs")
+    s_run.add_argument("--steps", type=int, default=1000)
+    s_run.add_argument("--dt", type=float, default=0.02)
+    s_run.add_argument("--engine", choices=["stub", "pyb"], default="stub", help="Simulation engine")
+    s_run.set_defaults(func=cmd_run)
+
+    s_sweep = sub.add_parser("sweep", help="Run multiple scenario variants and summarize")
+    s_sweep.add_argument("scene", help="Path to base scene.json")
+    s_sweep.add_argument("graph", help="Path to base graph.json")
+    s_sweep.add_argument("-o", "--out", required=True, help="Output directory for sweep results")
+    s_sweep.add_argument("--count", type=int, default=50)
+    s_sweep.add_argument("--speed-scale", type=str, default="0.8,1.2", help="Uniform range for speed scale")
+    s_sweep.add_argument("--width-noise", type=str, default="-0.05,0.05", help="Uniform range [m] added to width")
+    s_sweep.add_argument("--gap", type=str, default="0.3,1.0", help="Uniform range for gap between cells [m]")
+    s_sweep.add_argument("--criteria", help="Validation criteria JSON (optional)")
+    s_sweep.add_argument("--engine", choices=["stub", "pyb"], default="stub")
+
+    def _parse_range(s: str):
+        a, b = s.split(",")
+        return float(a), float(b)
+
+    def _cmd_sweep(args):
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        import json as _json
+        scene = _json.loads(Path(args.scene).read_text())
+        graph = _json.loads(Path(args.graph).read_text())
+        lo, hi = _parse_range(args.speed_scale)
+        wlo, whi = _parse_range(args.width_noise)
+        glo, ghi = _parse_range(args.gap)
+        cfg = ScenarioConfig(count=args.count)
+        cfg.speed_scale.lo, cfg.speed_scale.hi = lo, hi
+        cfg.width_noise_m.lo, cfg.width_noise_m.hi = wlo, whi
+        cfg.gap_m.lo, cfg.gap_m.hi = glo, ghi
+        variants = make_variants(scene, graph, cfg)
+
+        rows = []
+        crit = load_criteria(Path(args.criteria)) if args.criteria else None
+        for i, (sc, gr) in enumerate(variants):
+            run_i = out_dir / f"case_{i:03d}"
+            run_i.mkdir(parents=True, exist_ok=True)
+            (run_i / "scene.json").write_text(_json.dumps(sc))
+            (run_i / "graph.json").write_text(_json.dumps(gr))
+            res = run(run_i / "scene.json", run_i / "graph.json", run_i, steps=1000, dt=0.02, engine=args.engine)
+            mets = _json.loads((run_i / "metrics.json").read_text())
+            passed = None
+            if crit:
+                vrep = val_evaluate(crit, run_i, run_i / "validation", scene_path=run_i / "scene.json")
+                passed = vrep.get("pass")
+            rows.append({"case": i, "metrics": mets, "pass": passed})
+
+        (out_dir / "results.json").write_text(_json.dumps(rows, indent=2))
+        # summary
+        def _avg(xs):
+            xs = [x for x in xs if isinstance(x, (int, float))]
+            return sum(xs) / len(xs) if xs else None
+        summary = {
+            "cases": len(rows),
+            "avg_cycle_time_s": _avg([r["metrics"].get("cycle_time_s", r["metrics"].get("sim_time_s")) for r in rows]),
+            "jam_rate": (_avg([1.0 if r["metrics"].get("jam_count", 0) else 0.0 for r in rows]) or 0.0) * 100.0,
+        }
+        if any(r.get("pass") is not None for r in rows):
+            summary["pass_rate_pct"] = (_avg([1.0 if r.get("pass") else 0.0 for r in rows]) or 0.0) * 100.0
+        (out_dir / "summary.json").write_text(_json.dumps(summary, indent=2))
+        print(_json.dumps({"ok": True, **summary, "out": str(out_dir)}, indent=2))
+        return 0
+
+    s_sweep.set_defaults(func=_cmd_sweep)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

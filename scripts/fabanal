@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from libs.ingest import load_product_spec  # noqa: E402
+from libs.analysis import load_material_db, compute_features  # noqa: E402
+from libs.loss import LossEmitter, LossPacket  # noqa: E402
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    in_path = Path(args.spec)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    schema_path = Path("schemas/product/product_spec.schema.json")
+    spec = load_product_spec(in_path, schema_path=schema_path)
+
+    mdb_path = Path(args.materials) if args.materials else Path("data/materials.db.json")
+    mdb = load_material_db(mdb_path)
+
+    result = compute_features(spec, mdb)
+
+    (out_dir / "features.json").write_text(json.dumps(result["data_points"], indent=2))
+    (out_dir / "report.json").write_text(json.dumps(result["summary"], indent=2))
+    print(f"[fabanal] Wrote {len(result['data_points'])} data points -> {out_dir}/features.json")
+    print(f"[fabanal] Summary -> {out_dir}/report.json")
+
+    # Emit local losses (L_ANALYSE)
+    unknown = sum(1 for dp in result["data_points"] if dp.get("value") is None)
+    warnings = len(result.get("summary", {}).get("warnings", []))
+    emitter = LossEmitter(out_dir / "loss.jsonl")
+    emitter.emit(LossPacket(scope="analysis", name="unknown_values", value=float(unknown)))
+    emitter.emit(LossPacket(scope="analysis", name="warnings", value=float(warnings)))
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabanal", description="Product analysis CLI (ingest + features)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_run = sub.add_parser("run", help="Run analysis on a ProductSpec")
+    s_run.add_argument("spec", help="Path to ProductSpec JSON")
+    s_run.add_argument("-o", "--out", required=True, help="Output directory for analysis results")
+    s_run.add_argument("--materials", help="Path to materials DB JSON (optional)")
+    s_run.set_defaults(func=cmd_run)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

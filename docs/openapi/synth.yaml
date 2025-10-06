@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Fabrication Synth Service API
+  version: 0.1.0
+  description: |
+    Contract-first OpenAPI spec for the external synthesis service.
+    Provides a single synthesis endpoint plus basic health/version/capabilities.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: http://localhost:8080
+    description: Local development
+paths:
+  /health:
+    get:
+      summary: Health status
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  time:
+                    type: string
+                    format: date-time
+                  uptime_s:
+                    type: number
+                required: [status, time, uptime_s]
+  /version:
+    get:
+      summary: Version information
+      operationId: getVersion
+      responses:
+        '200':
+          description: Version and build metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  name:
+                    type: string
+                  version:
+                    type: string
+                  git_sha:
+                    type: string
+                required: [name, version]
+  /capabilities:
+    get:
+      summary: Supported component types and parameter ranges
+      operationId: getCapabilities
+      responses:
+        '200':
+          description: Capability catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  types:
+                    type: array
+                    items:
+                      type: string
+                  params:
+                    type: object
+                    description: Parameter schemas per type (subset)
+                required: [types]
+  /synth:
+    post:
+      summary: Synthesize a component
+      description: Creates or retrieves a parametrically generated asset and returns mesh + semantics.
+      operationId: synthesize
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../schemas/synth/synthesis_request.schema.json
+            examples:
+              conveyor:
+                summary: Conveyor example
+                value:
+                  type: conveyor
+                  params: { length_m: 2.0, width_m: 0.6, speed_mps: 0.8 }
+                  semantic_tags: ["transport.surface", "io.in", "io.out"]
+                  materials: { frame: steel, belt: pu }
+                  seed: 1337
+      responses:
+        '200':
+          description: Synthesis succeeded
+          content:
+            application/json:
+              schema:
+                $ref: ../../schemas/synth/synthesis_response.schema.json
+              examples:
+                ok:
+                  summary: Conveyor response
+                  value:
+                    mesh_uri: cas://mesh/6f9a/conveyor.glb
+                    meta:
+                      io_ports:
+                        - { name: in,  pose: { position_m: [0,0,0] } }
+                        - { name: out, pose: { position_m: [2.0,0,0] } }
+                      mount_points:
+                        - { name: motor_left, pose: { position_m: [0.1,0.2,0.0] } }
+                    qc_flags: { self_intersection: false, thin_walls: false }
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          description: Optional structured validation details
+          type: array
+          items:
+            type: object
+      required: [code, message]
+

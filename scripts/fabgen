@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+# Ensure repository root is on sys.path for local module imports
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fabgen_stub import synthesize, capabilities, request_hash, CAS_ROOT  # noqa: E402
+
+
+def _load_json(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def cmd_synth(args: argparse.Namespace) -> int:
+    if args.request and args.params:
+        print("Use either --request or --params + --type, not both", file=sys.stderr)
+        return 2
+
+    if args.request:
+        req = _load_json(Path(args.request))
+    else:
+        if not args.type or not args.params:
+            print("Provide --type and --params for synthesis", file=sys.stderr)
+            return 2
+        params = _load_json(Path(args.params))
+        # Defaults to help meet schema expectations for 'conveyor'
+        default_tags = ["transport.surface", "io.in", "io.out"]
+        default_materials = {"frame": "steel", "belt": "pu"} if args.type == "conveyor" else {}
+        req = {
+            "type": args.type,
+            "params": params,
+            "semantic_tags": args.semantic_tags or default_tags,
+            "materials": _load_json(Path(args.materials)) if args.materials else default_materials,
+            **({"seed": args.seed} if args.seed is not None else {}),
+        }
+
+    out_dir = Path(args.out) if args.out else None
+    resp = synthesize(req, out_dir=out_dir)
+    print(json.dumps(resp, indent=2))
+    return 0
+
+
+def cmd_capabilities(_: argparse.Namespace) -> int:
+    print(json.dumps(capabilities(), indent=2))
+    return 0
+
+
+def cmd_hash(args: argparse.Namespace) -> int:
+    req = _load_json(Path(args.request))
+    print(request_hash(req))
+    return 0
+
+
+def cmd_cas_path(args: argparse.Namespace) -> int:
+    h = args.hash
+    print(str((CAS_ROOT / h).resolve()))
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="fabgen", description="Fabrication generator CLI (stub)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s_synth = sub.add_parser("synth", help="Synthesize component (uses CAS cache)")
+    g = s_synth.add_mutually_exclusive_group(required=True)
+    g.add_argument("--request", help="Path to full synthesis request JSON")
+    s_synth.add_argument("--type", choices=["conveyor"], help="Component type")
+    s_synth.add_argument("--params", help="Path to params JSON for the given type")
+    s_synth.add_argument("--materials", help="Path to materials JSON mapping (optional)")
+    s_synth.add_argument("--semantic-tags", nargs="*", dest="semantic_tags", help="Semantic tags to attach")
+    s_synth.add_argument("--seed", type=int, help="RNG seed for reproducibility")
+    s_synth.add_argument("-o", "--out", help="Optional output directory (defaults to CAS root)")
+    s_synth.set_defaults(func=cmd_synth)
+
+    s_caps = sub.add_parser("capabilities", help="Print supported types and parameter ranges")
+    s_caps.set_defaults(func=cmd_capabilities)
+
+    s_hash = sub.add_parser("hash", help="Print request hash for a given JSON request file")
+    s_hash.add_argument("request", help="Path to full synthesis request JSON")
+    s_hash.set_defaults(func=cmd_hash)
+
+    s_cas = sub.add_parser("cas-path", help="Print CAS directory for a given hash")
+    s_cas.add_argument("hash", help="Hex content hash")
+    s_cas.set_defaults(func=cmd_cas_path)
+
+    args = p.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

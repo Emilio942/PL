@@ -1,0 +1,22 @@
+{
+  "id": "layout_A",
+  "workspace_bounds_m": { "center_m": [0, 0, 0], "size_m": [10, 6, 3] },
+  "work_cells": [
+    {
+      "id": "cell_conveyor",
+      "bounds_m": { "center_m": [0, 0, 0], "size_m": [2.2, 0.8, 1.2] },
+      "io_ports": [
+        { "name": "in",  "pose_m": { "x": -1.1, "y": 0, "yaw_deg": 0 } },
+        { "name": "out", "pose_m": { "x":  1.1, "y": 0, "yaw_deg": 0 } }
+      ],
+      "tags": ["transport.surface"]
+    }
+  ],
+  "no_go_zones": [
+    { "id": "safety_zone_1", "polygon_m": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] }
+  ],
+  "routes": [
+    { "id": "route_main", "waypoints_m": [[-1.5, 0, 0], [1.5, 0, 0]], "min_radius_m": 0.5 }
+  ]
+}
+
