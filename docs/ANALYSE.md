@@ -30,3 +30,19 @@ Quellen & Unsicherheit (sigma)
 Materialdaten
 - Default-DB: `data/materials.db.json` (ABS, steel, pu)
 
+---
+
+Critical Limitations & Reliability Warning
+==========================================
+
+**Current Analytical Status: Theoretical & Unverified**
+
+The current analytical outputs (DataPoints) and the derived stability/optimization metrics are based on fixed, unverified assumptions. 
+
+Key Technical Risks:
+1. **Speculative Material Properties:** Reibwerte (friction), Dichte (density) and E-Modul are currently static values in the Material DB. Without empirical calibration (e.g., from real sensor logs or material science datasheets), the downstream simulation (fabsim) and layout optimization (fabopt) operate in a "black box" environment.
+2. **Absence of Ground-Truth:** There is no mechanism to compare the calculated `sigma` (uncertainty) against actual physical measurements. The analytical error is unknown and currently untestable.
+3. **Research Dead-End:** Without high-fidelity telemetry from real production lines (PLC data, machine performance logs), the current analytical framework cannot be used for scientific research or industrial applications.
+
+**Conclusion:** This project phase is concluded as a *conceptual framework*. Future development must prioritize the ingestion of real-world data to bridge the gap between mathematical theory and industrial reality.
+

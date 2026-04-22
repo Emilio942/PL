@@ -1,0 +1,138 @@
+[
+  {
+    "id": "m1",
+    "center_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "size_m": [
+      2.0,
+      0.6,
+      1.2
+    ],
+    "io_ports": [
+      {
+        "name": "in",
+        "pose_m": {
+          "x": -1.0,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      },
+      {
+        "name": "out",
+        "pose_m": {
+          "x": 1.0,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      }
+    ],
+    "tags": [
+      "transport.surface"
+    ]
+  },
+  {
+    "id": "m2",
+    "center_m": [
+      2.5,
+      0.0,
+      0.0
+    ],
+    "size_m": [
+      2.0,
+      0.6,
+      1.2
+    ],
+    "io_ports": [
+      {
+        "name": "in",
+        "pose_m": {
+          "x": 1.5,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      },
+      {
+        "name": "out",
+        "pose_m": {
+          "x": 3.5,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      }
+    ],
+    "tags": [
+      "transport.surface"
+    ]
+  },
+  {
+    "id": "m3",
+    "center_m": [
+      5.0,
+      0.0,
+      0.0
+    ],
+    "size_m": [
+      2.0,
+      0.6,
+      1.2
+    ],
+    "io_ports": [
+      {
+        "name": "in",
+        "pose_m": {
+          "x": 4.0,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      },
+      {
+        "name": "out",
+        "pose_m": {
+          "x": 6.0,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      }
+    ],
+    "tags": [
+      "transport.surface"
+    ]
+  },
+  {
+    "id": "m4",
+    "center_m": [
+      7.5,
+      0.0,
+      0.0
+    ],
+    "size_m": [
+      2.0,
+      0.6,
+      1.2
+    ],
+    "io_ports": [
+      {
+        "name": "in",
+        "pose_m": {
+          "x": 6.5,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      },
+      {
+        "name": "out",
+        "pose_m": {
+          "x": 8.5,
+          "y": 0.0,
+          "yaw_deg": 0
+        }
+      }
+    ],
+    "tags": [
+      "transport.surface"
+    ]
+  }
+]

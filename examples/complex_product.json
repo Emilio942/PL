@@ -1,0 +1,18 @@
+{
+  "id": "complex_prod",
+  "bom": [
+    { "part_id": "p1", "qty": 1 }
+  ],
+  "parts": [
+    { 
+      "id": "p1", 
+      "material": "ABS", 
+      "dims_mm": [200, 100, 50],
+      "operations": [
+        { "capability": "cut", "params": { "thickness_m": 0.05, "tolerance_mm": 0.1 } },
+        { "capability": "drill", "params": { "diameter_m": 0.01, "tolerance_mm": 0.05 } },
+        { "capability": "assemble", "params": { "cycle_time_s": 30.0 } }
+      ]
+    }
+  ]
+}

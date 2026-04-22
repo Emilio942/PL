@@ -50,6 +50,20 @@ def main() -> int:
     s_run.add_argument("--materials", help="Path to materials DB JSON (optional)")
     s_run.set_defaults(func=cmd_run)
 
+    s_stab = sub.add_parser("stability", help="Compute spectral stability (Spectral Gap) of a scene layout")
+    s_stab.add_argument("scene", help="Path to scene.json")
+    s_stab.add_argument("--beta", type=float, default=0.5, help="Travel cost sensitivity (inverse distance)")
+
+    def _cmd_stability(args: argparse.Namespace) -> int:
+        from libs.analysis.stability import compute_spectral_stability
+        with open(args.scene) as f:
+            scene = json.load(f)
+        res = compute_spectral_stability(scene, beta=args.beta)
+        print(json.dumps(res, indent=2))
+        return 0
+
+    s_stab.set_defaults(func=_cmd_stability)
+
     args = p.parse_args()
     return args.func(args)
 

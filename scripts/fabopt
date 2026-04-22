@@ -54,6 +54,24 @@ def main() -> int:
 
     s_cross.set_defaults(func=_cmd_cross)
 
+    s_refine = sub.add_parser("refine", help="Improve layout via Lagrangian Relaxation (AABB/Routing coupling)")
+    s_refine.add_argument("scene", help="Input scene.json")
+    s_refine.add_argument("-o", "--out", required=True, help="Output scene.json")
+    s_refine.add_argument("--iters", type=int, default=50, help="Optimization iterations")
+    s_refine.add_argument("--lr", type=float, default=0.05, help="Learning rate")
+
+    def _cmd_refine(args: argparse.Namespace) -> int:
+        from libs.layout.optimizer import refine_layout_lagrangian
+        with open(args.scene) as f:
+            scene = json.load(f)
+        refined = refine_layout_lagrangian(scene, iterations=args.iters, learning_rate=args.lr)
+        with open(args.out, "w") as f:
+            json.dump(refined, f, indent=2)
+        print(json.dumps({"ok": True, "out": str(args.out)}, indent=2))
+        return 0
+
+    s_refine.set_defaults(func=_cmd_refine)
+
     args = p.parse_args()
     return args.func(args)
 

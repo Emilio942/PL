@@ -1,0 +1,212 @@
+{
+  "id": "auto_scene",
+  "workspace_bounds_m": {
+    "center_m": [
+      3.75,
+      0.0,
+      0.0
+    ],
+    "size_m": [
+      11.5,
+      6.0,
+      3.0
+    ]
+  },
+  "work_cells": [
+    {
+      "id": "m1",
+      "bounds_m": {
+        "center_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "size_m": [
+          2.0,
+          0.6,
+          1.2
+        ]
+      },
+      "io_ports": [
+        {
+          "name": "in",
+          "pose_m": {
+            "x": -1.0,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        },
+        {
+          "name": "out",
+          "pose_m": {
+            "x": 1.0,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        }
+      ],
+      "tags": [
+        "transport.surface"
+      ]
+    },
+    {
+      "id": "m2",
+      "bounds_m": {
+        "center_m": [
+          2.5,
+          0.0,
+          0.0
+        ],
+        "size_m": [
+          2.0,
+          0.6,
+          1.2
+        ]
+      },
+      "io_ports": [
+        {
+          "name": "in",
+          "pose_m": {
+            "x": 1.5,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        },
+        {
+          "name": "out",
+          "pose_m": {
+            "x": 3.5,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        }
+      ],
+      "tags": [
+        "transport.surface"
+      ]
+    },
+    {
+      "id": "m3",
+      "bounds_m": {
+        "center_m": [
+          5.0,
+          0.0,
+          0.0
+        ],
+        "size_m": [
+          2.0,
+          0.6,
+          1.2
+        ]
+      },
+      "io_ports": [
+        {
+          "name": "in",
+          "pose_m": {
+            "x": 4.0,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        },
+        {
+          "name": "out",
+          "pose_m": {
+            "x": 6.0,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        }
+      ],
+      "tags": [
+        "transport.surface"
+      ]
+    },
+    {
+      "id": "m4",
+      "bounds_m": {
+        "center_m": [
+          7.5,
+          0.0,
+          0.0
+        ],
+        "size_m": [
+          2.0,
+          0.6,
+          1.2
+        ]
+      },
+      "io_ports": [
+        {
+          "name": "in",
+          "pose_m": {
+            "x": 6.5,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        },
+        {
+          "name": "out",
+          "pose_m": {
+            "x": 8.5,
+            "y": 0.0,
+            "yaw_deg": 0
+          }
+        }
+      ],
+      "tags": [
+        "transport.surface"
+      ]
+    }
+  ],
+  "no_go_zones": [],
+  "routes": [
+    {
+      "id": "r_m1_to_m2",
+      "waypoints_m": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.5,
+          0.0,
+          0.0
+        ]
+      ],
+      "min_radius_m": 0.5
+    },
+    {
+      "id": "r_m2_to_m3",
+      "waypoints_m": [
+        [
+          3.5,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "min_radius_m": 0.5
+    },
+    {
+      "id": "r_m3_to_m4",
+      "waypoints_m": [
+        [
+          6.0,
+          0.0,
+          0.0
+        ],
+        [
+          6.5,
+          0.0,
+          0.0
+        ]
+      ],
+      "min_radius_m": 0.5
+    }
+  ]
+}

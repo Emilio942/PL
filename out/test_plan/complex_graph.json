@@ -1,0 +1,24 @@
+{
+  "nodes": [
+    {
+      "id": "m1",
+      "capability": "transport.surface",
+      "params": { "length_m": 2.0, "width_m": 0.6, "speed_mps": 0.8 }
+    },
+    {
+      "id": "m2",
+      "capability": "transport.surface",
+      "params": { "length_m": 2.0, "width_m": 0.6, "speed_mps": 0.8 }
+    },
+    {
+      "id": "m3",
+      "capability": "transport.surface",
+      "params": { "length_m": 2.0, "width_m": 0.6, "speed_mps": 0.8 }
+    },
+    {
+      "id": "m4",
+      "capability": "transport.surface",
+      "params": { "length_m": 2.0, "width_m": 0.6, "speed_mps": 0.8 }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {
+      "id": "p1.transport.conv_01",
+      "part_id": "p1",
+      "capability": "transport.surface",
+      "machine_id": "conv_01",
+      "duration_s": 2.5806451612903225,
+      "params": {
+        "length_m": 2.0,
+        "width_m": 0.2,
+        "speed_mps": 0.775
+      }
+    }
+  ],
+  "edges": []
+}

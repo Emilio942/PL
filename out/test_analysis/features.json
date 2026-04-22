@@ -1,0 +1,90 @@
+[
+  {
+    "name": "length_m",
+    "value": 0.12,
+    "unit": "m",
+    "sigma": 0.0,
+    "source": "product_spec",
+    "applies_to": "p1"
+  },
+  {
+    "name": "width_m",
+    "value": 0.06,
+    "unit": "m",
+    "sigma": 0.0,
+    "source": "product_spec",
+    "applies_to": "p1"
+  },
+  {
+    "name": "height_m",
+    "value": 0.03,
+    "unit": "m",
+    "sigma": 0.0,
+    "source": "product_spec",
+    "applies_to": "p1"
+  },
+  {
+    "name": "volume_m3",
+    "value": 0.000216,
+    "unit": "m^3",
+    "sigma": 0.1,
+    "source": "derived",
+    "applies_to": "p1"
+  },
+  {
+    "name": "base_area_m2",
+    "value": 0.0072,
+    "unit": "m^2",
+    "sigma": 0.1,
+    "source": "derived",
+    "applies_to": "p1"
+  },
+  {
+    "name": "mass_kg",
+    "value": 0.22463999999999998,
+    "unit": "kg",
+    "sigma": 0.1,
+    "source": "materials.db",
+    "applies_to": "p1"
+  },
+  {
+    "name": "friction_coefficient",
+    "value": 0.45,
+    "unit": "-",
+    "sigma": 0.05,
+    "source": "materials.db",
+    "applies_to": "p1"
+  },
+  {
+    "name": "com_x_m",
+    "value": 0.06,
+    "unit": "m",
+    "sigma": 0.1,
+    "source": "derived",
+    "applies_to": "p1"
+  },
+  {
+    "name": "com_y_m",
+    "value": 0.03,
+    "unit": "m",
+    "sigma": 0.1,
+    "source": "derived",
+    "applies_to": "p1"
+  },
+  {
+    "name": "com_z_m",
+    "value": 0.015,
+    "unit": "m",
+    "sigma": 0.1,
+    "source": "derived",
+    "applies_to": "p1"
+  },
+  {
+    "name": "tolerance_rank",
+    "value": 1,
+    "unit": "-",
+    "sigma": 0.0,
+    "source": "product_spec",
+    "applies_to": "p1"
+  }
+]

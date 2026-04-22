@@ -13,6 +13,7 @@ class Conveyor:
     out_xy: Tuple[float, float]
     width_m: float
     speed_mps: float
+    variance: float = 0.0  # speed fluctuation
 
     def direction(self) -> Tuple[float, float]:
         x0, y0 = self.in_xy
@@ -36,8 +37,10 @@ class Part:
 
 
 class SimWorld:
-    def __init__(self, bus: EventBus) -> None:
+    def __init__(self, bus: EventBus, seed: Optional[int] = None) -> None:
         self.bus = bus
+        import random
+        self.rng = random.Random(seed)
         self.conveyors: Dict[str, Conveyor] = {}
         self.route_order: List[str] = []  # ordered conveyor IDs that form a path
         self.part: Optional[Part] = None
@@ -74,7 +77,13 @@ class SimWorld:
         conv = self.conveyors[p.on_conveyor] if p.on_conveyor else None
         if not conv:
             return
-        p.progress_m += conv.speed_mps * dt
+
+        # apply stochastic speed
+        effective_speed = conv.speed_mps
+        if conv.variance > 0:
+            effective_speed += self.rng.uniform(-conv.variance, conv.variance)
+
+        p.progress_m += max(0, effective_speed) * dt
         if p.progress_m >= conv.length():
             # leave current conveyor
             p.pos_xy = conv.out_xy
