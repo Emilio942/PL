@@ -33,7 +33,9 @@ ENV/
 *~
 
 # Project specific
+out/
 runs/
+reports/
 data/cache/
 *.db
 *.sqlite
